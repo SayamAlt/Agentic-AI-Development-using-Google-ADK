@@ -3,3 +3,5 @@ venv
 **/.adk
 .adk
 **/.env
+.DS_Store
+**/.DS_Store
