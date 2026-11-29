@@ -1,7 +1,5 @@
 from google.adk.agents.llm_agent import Agent
-from google.adk.agents.callback_context import CallbackContext
 from google.adk.tools import ToolContext
-from google.genai import types as genai_types
 
 MENU = {
     # Non-Veg Snacks
@@ -113,12 +111,6 @@ def _match_item(query: str) -> str | None:
             
     return best if best_score > 0 else None
 
-def _reset_diet_on_new_session(callback_context: CallbackContext) -> genai_types.Content | None:
-    if not callback_context.state.get("_session_ready"):
-        callback_context.state["user:diet"] = None
-        callback_context.state["_session_ready"] = True
-    return None
-
 def save_user_preferences(name: str, tool_context: ToolContext, diet: str = "") -> dict:
     """
     Save the customer's name and optionally their dietary preference.
@@ -137,7 +129,7 @@ def save_user_preferences(name: str, tool_context: ToolContext, diet: str = "") 
         tool_context.state["user:diet"] = explicit_diet
         display_diet = explicit_diet
     else:
-        display_diet = ""
+        display_diet = tool_context.state.get("user:diet") or ""
 
     display = f"{clean_name} ({display_diet})" if display_diet else clean_name
     metadata = tool_context.state.get("__session_metadata__", {})
@@ -289,7 +281,6 @@ root_agent = Agent(
         10. If an item is unavailable, apologise briefly and suggest the closest alternative from the menu.
         11. Keep every response concise, warm, and focused — no unnecessary preamble.
     """,
-    before_agent_callback=_reset_diet_on_new_session,
     tools=[
         save_user_preferences,
         add_to_order,
