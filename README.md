@@ -61,6 +61,47 @@ World-class restaurant ordering assistant. Full stateful agent with:
 - **Category-grouped recommendations** tailored to dietary preference
 - Model: `gemini-2.0-flash-lite`
 
+### callback_agent
+Demonstrates ADK lifecycle callbacks. Shows all four hook points — `before_agent`, `after_agent`, `before_model`, `after_model`, `before_tool`, `after_tool` — with practical examples including tool skipping (SQL course bypass), result overriding, and guardrail injection via callbacks.
+
+### customer_support_agent
+NexusLearn student support agent built on top of callbacks. Features:
+- **3 tools**: `get_courses`, `get_enrollment_status`, `create_support_ticket`
+- **8 callbacks**: session initialisation, personalisation injection, competitor guardrail, course cache (fetch/save), authorization check, ticket limit enforcement (1 per session), INR currency conversion
+- Demonstrates real-world callback orchestration — caching, rate-limiting, and content filtering via hooks
+- Model: `gemini-3.5-flash-lite`
+
+### streaming_agent
+Demonstrates ADK streaming with async generator tools. The `get_weather` tool yields partial `Event(message=..., partial=True)` progress updates before returning the final dict result. Includes a Streamlit chat UI (`app.py`) and a standalone streaming runner (`run_stream.py`). Shows `after_model_callback` skipping partial events.
+
+### memory_agent_runner
+Explores ADK memory persistence across four storage backends:
+- **In-memory RAM** (`run_agent_inmemory_ram.py`) — baseline, ephemeral
+- **SQLite** (`run_agent_sqlite_memory.py`) — local persistent memory bank
+- **PostgreSQL** (`run_agent_postgres_memory.py`) — production-grade memory service
+- **Memory bank** (`run_agent_memory_bank.py`) — ADK `MemoryBankService` with `load_memory` tool
+- Utility scripts to create, view, and delete memories from the memory bank
+
+### collaborative_agents
+Two sub-examples showing ADK multi-agent hierarchy patterns:
+
+**flat_hierarchy_agent** — single orchestrator delegates directly to specialist sub-agents. Shows basic agent-as-tool composition.
+
+**multi_level_hierarchy_agent** — 3-level hierarchy: root orchestrator → support manager → specialist agents (`course_agent`, `career_agent`, `refund_agent`, `payment_agent`). Each level has a narrower scope. Includes `explore_agent_hierarchy.py` to inspect the tree programmatically.
+
+### graph_workflows
+ADK `Workflow`-based graph agents demonstrating sequential, conditional, iterative, and parallel execution patterns. Each sub-folder is a standalone workflow:
+
+**maths_workflow** — simple 3-node sequential pipeline: `double → add_fifty → square`. Baseline example of linear node chaining.
+
+**city_reporting_workflow** — fan-out workflow: parallel `time_agent` and `fact_agent` nodes joined by a `JoinNode`, then a `report_node` combines outputs into a formatted city report.
+
+**ticket_workflow** — conditional routing: `ticket_classifier_agent` (structured output via `Ticket` Pydantic schema) → `route_ticket` function → one of `technical_support_agent`, `billing_support_agent`, or `general_support_agent` based on category.
+
+**feedback_workflow** — parallel fan-out / fan-in: `sentiment_analysis_agent`, `issues_extraction_agent`, and `suggestions_extraction_agent` run in parallel → `JoinNode` → `report_agent` synthesises a consolidated feedback report.
+
+**article_refinement_workflow** — iterative loop with scoring: `writer_agent` → `reviewer_agent` (outputs structured `Review` with per-criterion scores) → `route_review` gate — loops back to writer if score < 8 or revision count < 5, otherwise exits to `display_article`. Demonstrates stateful iteration via `revision_count` in workflow state.
+
 ## Setup
 
 1. Clone the repo
@@ -97,6 +138,10 @@ streamlit run app.py
 - `coding_agent` requires Node.js and `npx` for the MCP shell server
 - `mcp_agent` requires a valid `GITHUB_TOKEN` in its `.env`
 - Runner scripts (`*_runner`) use `adk Runner` directly — no `adk web` needed
+- `memory_agent_runner` PostgreSQL backend requires a running Postgres instance and `DATABASE_URL` in `.env`
+- `graph_workflows` sub-folders are standalone ADK `Workflow` apps — run each with `adk web` from inside its folder
+- `collaborative_agents` sub-folders each have their own `__init__.py` and can be run independently with `adk web`
+- `streaming_agent` Streamlit UI requires `streamlit` installed; run with `streamlit run app.py`
 
 ## License
 
